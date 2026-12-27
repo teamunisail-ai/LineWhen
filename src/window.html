@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; img-src data:">
+<title>LineWhen · Trace a crash through Git history</title>
+<style>@@style@@</style>
+</head><body>
+<header><nav class="wrap">
+<div class="brand"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#ff6436"/><g stroke="#161915" fill="none" stroke-width="2.7" stroke-linejoin="round"><path d="M8 8v18h17M14 8v11h11M20 8v5h5"/></g></svg>LineWhen</div>
+<div class="navR"><span class="local">● &nbsp; Offline</span><button id="how">How it works</button><button class="orange" id="mine">Use my code</button></div>
+</nav></header>
+<main class="wrap">
+<section id="about" hidden class="box inset">
+<h2>What the evidence means</h2>
+<p>LineWhen compares file paths, line numbers, printed source text, enclosing functions and calls against each saved snapshot. It never runs the source you load. The comparison is local.</p>
+<ul><li>Printed source matches score 6 points, a call to the next function scores 4 and an enclosing name scores 2. Only one signal scores per frame.</li>
+<li>Missing files score −5, a blank, missing or different line scores −4 and a mismatched function scores −3. Ambiguous files or a line number alone score 0.</li>
+<li>Versions with support for all mapped frames take priority. Points rank the rest within each group. Ties are shown together. Scores are evidence weights, not probabilities.</li></ul>
+<p>Best for unbundled Python and Node stacks. Generated code, duplicate paths, truncated traces, and uncommitted or missing releases can mislead the search. A matching version does not establish when a bug was introduced. The latest snapshot is the newest one loaded, which may differ from your current working tree.</p>
+<button id="closeHelp">Got it</button>
+</section>
+<section id="setup" hidden class="box inset">
+<div class="between"><h2>Investigate your own crash</h2><button id="closeSetup">Close</button></div>
+<div class="dual">
+<div><h3>01 &nbsp; Paste a stack trace</h3>
+<p>Include file paths, frame names and line numbers. Replace any sensitive details first.</p>
+<textarea id="userTrace" spellcheck="false" aria-label="Your stack trace" rows="8" placeholder='File "/app/server.py", line 17, in handle'></textarea></div>
+<div><h3>02 &nbsp; Add local source folders</h3>
+<p>Choose one version at a time, oldest first. Only matching source file names are read. Keep directories small. Use the CLI below for Git history.</p>
+<input id="version" placeholder="Snapshot name, e.g. v1.3" aria-label="Snapshot name" maxlength="80">
+<input type="file" multiple webkitdirectory hidden id="folder">
+<div class="buttons"><button id="add">Add folder</button><button id="clear">Reset folders</button></div>
+<div id="versions"></div>
+<button id="custom" class="primary" disabled>Compare snapshots →</button></div></div>
+<details><summary>Search a local Git repository instead</summary>
+<p>With the LineWhen release, Node 20+ and Git, save the stack as crash.txt and run this from a terminal. Replace the folder path.</p>
+<pre>node linewhen.mjs --repo ./project --trace crash.txt --limit 60 --html report.html</pre>
+<p>The output includes private code and history. Keep it on your device.</p></details>
+</section>
+<div class="toolbar"><div><span class="marker" id="mode"></span><select id="switch" aria-label="Project"></select></div>
+<div class="buttons"><button id="traceBtn">View trace</button><button id="note">Export findings ↓</button></div></div>
+<section class="box inset" hidden id="tracePanel">
+<h2>Stack trace</h2><p>Re-run against the loaded files. New file names require a new scan or a folder import.</p>
+<textarea spellcheck="false" id="trace" aria-label="Crash trace" rows="10"></textarea>
+<div class="buttons"><button class="primary" id="run">Analyze trace</button><button id="reset">Restore original</button></div>
+</section>
+<div id="alert" role="alert" hidden></div>
+<div id="view"></div>
+<footer><span>LineWhen &nbsp; / &nbsp; 0.1</span><span>Local analysis &nbsp; · &nbsp; No uploads</span></footer>
+</main>
+<script id="payload" type="application/json">@@data@@</script>
+<script type="module">
+@@script@@
+</script></body></html>

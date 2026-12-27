@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/app/soundboard/preview.py", line 8, in <module>
+    render([])
+  File "/app/soundboard/preview.py", line 6, in render
+    return average(samples)
+           ^^^^^^^^^^^^^^^^
+  File "/app/soundboard/meter.py", line 5, in average
+    return total / len(samples)
+           ~~~~~~^~~~~~~~~~~~~~
+ZeroDivisionError: division by zero

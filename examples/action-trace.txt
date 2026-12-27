@@ -1,0 +1,2 @@
+Error: Synthetic trace for the LineWhen GitHub Action smoke check
+    at parseTrace (/workspace/src/engine.mjs:8:3)

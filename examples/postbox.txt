@@ -1,0 +1,5 @@
+TypeError: Cannot read properties of undefined (reading 'trim')
+    at initials (/app/postbox/sender.js:4:22)
+    at display (/app/postbox/sender.js:8:10)
+    at launch (/app/postbox/sender.js:12:10)
+    at Object.<anonymous> (/app/postbox/sender.js:14:1)

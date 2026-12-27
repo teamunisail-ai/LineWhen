@@ -1,0 +1,11 @@
+{
+  "name": "linewhen",
+  "version":"0.1.0",
+  "description":"Recover likely source snapshots from versionless crash reports using local Git history.",
+  "private":true,
+  "type":"module",
+  "scripts":{"build":"node tools/build.mjs","test":"node --test test/engine.test.mjs test/git.test.mjs"},
+  "engines":{"node":">=20"},
+  "bin":{"linewhen":"./linewhen.mjs"},
+  "license":"MIT"
+}

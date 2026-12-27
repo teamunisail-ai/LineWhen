@@ -1,0 +1,43 @@
+name: LineWhen
+description: Rank local Git revisions against a saved Python or JavaScript stack trace.
+inputs:
+  trace:
+    description: Path to the saved trace, relative to the checked-out repository.
+    required: true
+  ref:
+    description: Most recent Git revision to scan.
+    default: HEAD
+  limit:
+    description: Number of first-parent revisions to scan, from 1 to 300.
+    default: '60'
+outputs:
+  state:
+    description: Evidence quality, such as best, tied, partial or inconclusive.
+    value: ${{ steps.scan.outputs.state }}
+  count:
+    description: Number of leading snapshots.
+    value: ${{ steps.scan.outputs.count }}
+  result:
+    description: Local JSON results file on the runner.
+    value: ${{ steps.scan.outputs.result }}
+runs:
+  using: composite
+  steps:
+    - id: scan
+      shell: bash
+      env:
+        LW_TRACE: ${{ inputs.trace }}
+        LW_LIMIT: ${{ inputs.limit }}
+        LW_REF: ${{ inputs.ref }}
+      run: |
+        set -euo pipefail
+        out=$(mktemp "$RUNNER_TEMP/linewhen.XXXXXXXX")
+        node "$GITHUB_ACTION_PATH/linewhen.mjs" --repo "$GITHUB_WORKSPACE" --trace "$LW_TRACE" --ref "$LW_REF" --limit "$LW_LIMIT" --json > "$out"
+        node - "$out" <<'NODE'
+        const fs = require('node:fs');
+        const file = process.argv[2];
+        const data = JSON.parse(fs.readFileSync(file, 'utf8'));
+        const count = data.leaders.length;
+        fs.appendFileSync(process.env.GITHUB_OUTPUT, 'state='+data.state+'\ncount='+count+'\nresult='+file+'\n');
+        fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, '### LineWhen\n\nEvidence: **'+data.state+'** · '+count+' leading snapshot(s) out of '+data.snapshots.length+' searched.\n');
+        NODE

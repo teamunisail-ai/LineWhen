@@ -1,0 +1,46 @@
+name: LineWhen checks
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [20, 22, 24]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Test shipped files
+        run: npm test
+      - name: Rebuild CLI and offline app
+        run: npm run build
+      - name: Test rebuilt files
+        run: npm test
+      - name: Replay sample crashes
+        run: node tools/replay.mjs
+      - name: Verify GitHub Action on a sample trace
+        uses: ./
+        with:
+          trace: examples/action-trace.txt
+          limit: '1'
+        id: smoke
+      - name: Check sample result
+        env:
+          LW_COUNT: ${{ steps.smoke.outputs.count }}
+          LW_STATE: ${{ steps.smoke.outputs.state }}
+        run: |
+          test "$LW_COUNT" = 1
+          test "$LW_STATE" = name-only

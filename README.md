@@ -42,11 +42,11 @@ To analyze a saved trace in this repository, use these steps in a Linux job. In 
 
 ```yaml
 steps:
-  - uses: actions/checkout@v4
+  - uses: actions/checkout@v6
     with:
       fetch-depth: 0
       persist-credentials: false
-  - uses: actions/setup-node@v4
+  - uses: actions/setup-node@v6
     with:
       node-version: 22
   - uses: ./
